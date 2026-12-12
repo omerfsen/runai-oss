@@ -1,6 +1,6 @@
 # Guaranteed 4 GB, may burst to 8 GB while the card has room.
 # Use NVIDIA's request/limit annotations (per container, here "torch").
-# Do NOT mix them with gpu-fraction/gpu-memory: on 3.0.20 the admission
+# Do NOT mix them with gpu-fraction/gpu-memory: on 3.0.20-3.0.28 the admission
 # webhook rejects that ("cannot combine nvidia.com/container. limit
 # annotation with gpu-fraction or gpu-memory annotation"), although the docs
 # suggest pairing kai.scheduler/...portion.limit with gpu-fraction.

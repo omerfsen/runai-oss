@@ -61,7 +61,7 @@ demo_image: nginx:1.31.8-alpine
 demo_host: ""              # e.g. demo.example.com; empty = no Ingress
 
 # ── Run:ai (runai.yml) ───────────────────────────────────────────────────
-runai_version: 3.0.20                 # charts runai-oss/control-plane and runai-oss/runai-cluster
+runai_version: 3.0.28                 # charts runai-oss/control-plane and runai-oss/runai-cluster
 prometheus_stack_version: 92.13.1     # kube-prometheus-stack; Run:ai needs 88.6.5+
 # Empty = runai.<host-ip-with-dashes>.nip.io: resolves to the host IP, wildcard
 # included, with no DNS setup. Run:ai needs an FQDN, an IP is not accepted.

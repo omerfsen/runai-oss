@@ -10,7 +10,8 @@ ends stay in: they are most of the learning.
 - NVIDIA open-sourced the full Run:ai platform on 2026-10-13 under Apache 2.0:
   https://github.com/dsx-ai-factory/run-ai
 - Public Helm repo, no NGC key: `https://helm.ngc.nvidia.com/nvidia/runai-oss`,
-  charts `control-plane` and `runai-cluster`, version 3.0.20.
+  charts `control-plane` and `runai-cluster`, version 3.0.20 (3.0.28 since
+  Step 28).
 - Images pull anonymously from `nvcr.io/nvidia/runai-oss`.
 - The official self-hosted docs were written for the paid product (`nvidia/runai`
   + NGC API key). For the OSS release, swap in `nvidia/runai-oss` and drop the
@@ -554,7 +555,7 @@ Thirteen labs, each with a `check.sh` that fails when the feature misbehaves
 | `gpu-memory` that is not a whole percentage of the card (4096 of 16376 MiB = 25.01%) is rounded to 26% and then **rejected by Run:ai's own webhook**: the pod never binds. 4094 (25%) works | Lab 04 |
 | Docs suggest `kai.scheduler/...portion.limit` with `gpu-fraction` for dynamic fractions; the **webhook rejects** that combination. NVIDIA's `gpu-memory.request`/`limit` annotations alone work (request 4G, burst to 6 GiB, capped at 8G) | Lab 10 |
 | Memory isolation is real: with 0.25 GPU, PyTorch gets 2 GiB and is refused 6 GiB | Lab 05 |
-| Eviction events sit on the **PodGroup**, not the pod: `Pod ... was preempted by workload ...` | Labs 07, 08, 11 |
+| Eviction events sit on the **PodGroup**, not the pod: `Pod ... was preempted by workload ...` (lab 11 on 3.0.28: `Evicted to make room for a workload on this node`, see Step 28) | Labs 07, 08, 11 |
 | Gang scheduling: two 0.6-GPU pods with `minMember: 2` both wait ("Resources were found for 1 pods while 2 are required") | Lab 09 |
 | A Service named `jupyter` injects `JUPYTER_PORT` and crashes JupyterLab | Lab 12 |
 
@@ -877,6 +878,51 @@ GPU the primary display, which also stops the passed-through card from being
 the boot VGA. While there: GRUB waits 5 s before booting Ubuntu, except after
 an unclean shutdown, when Ubuntu's recordfail logic waits 30 s;
 `GRUB_RECORDFAIL_TIMEOUT=5` makes it 5 s always.
+
+## Step 28: Run:ai 3.0.28
+
+The upstream repo had tags up to 3.0.30, but the public Helm repo stopped at
+3.0.28: 3.0.29 and 3.0.30 exist as GitHub releases with no charts, so 3.0.28
+is the newest version anyone can install. Between 3.0.20 and 3.0.28 the
+support matrix kept its limits (Kubernetes 1.35 to 1.37, GPU Operator up to
+26.7.1), so `runai_version` was the only pin to move. The charts bring
+Keycloak 26.8.2 (the matrix still says 26.6) and KAI 0.18.10 (resource
+management) with scheduler 0.18.9.
+
+Tested on the k3d track, as an in-place upgrade of a cluster stopped since
+October:
+
+```bash
+k3d cluster start runai
+ansible-playbook runai.yml   # ok=43 changed=6
+ansible-playbook runai.yml   # ok=37 changed=0
+tests/run.sh                 # 8/8 PASS
+labs/run.sh                  # 12/13: lab 11 FAIL
+```
+
+The k3d node first stayed NotReady: its containerd logged "failed to create
+fsnotify watcher: too many open files". A kind cluster was running on the same
+host, every node has its own containerd and kubelet, and Ubuntu allows 128
+inotify instances per user. `host.yml` now raises that to 8192, as the VM
+track already did, with built-in modules only (the k3d track needs no
+collections) and never lowering a higher value. From 128 the tasks set 8192;
+the next run skips them.
+
+Lab 11 found the one real change. On 3.0.20 the background pod's eviction
+said "Pod runai-batch/background-... was preempted by workload
+runai-team-a/pg-foreground-...". On 3.0.28 KAI has a `backgroundpods` plugin:
+each scheduling cycle it plans as if background pods were not there, then
+evicts the ones whose GPU it gave away, with the fixed message "Evicted to
+make room for a workload on this node". The eviction is no longer preemption,
+and the event names no workload. The check now matches that event on the
+background pod's PodGroup, newer than team-a's pod, and asserts that the first
+background pod is gone once team-a runs. Lab 11's replay was re-recorded.
+
+Every other "measured on 3.0.20" claim was measured again and still holds: a
+plain Job is `low`/preemptible, 4096 MiB still never binds (4257Mi rounding),
+the webhook still rejects mixing `gpu-fraction` with the per-container limit,
+and a zero-quota queue still gets over-quota weight 0.01. With the fixed check,
+`labs/run.sh` passes 13/13.
 
 ---
 

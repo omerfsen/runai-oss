@@ -23,7 +23,8 @@ the host and k3d have no GPU (`gpu_passthrough_mode` switches it back).
 ## Software and versions
 
 Everything is pinned; versions live in `ansible/group_vars/all.yml` and the
-lab/test manifests. Measured on the running system, 2026-10-25.
+lab/test manifests. Measured on the running system, 2026-10-25; the Run:ai and
+KAI rows on 2026-12-12.
 
 | Layer | Software | Version |
 |---|---|---|
@@ -43,8 +44,8 @@ lab/test manifests. Measured on the running system, 2026-10-25.
 | Add-ons | NVIDIA GPU Operator | v26.7.1 (DCGM exporter 4.6.1-4.8.4) |
 | | cert-manager | v1.21.3 |
 | | kube-prometheus-stack | 92.13.1 (Prometheus Operator v0.94.1) |
-| Run:ai | NVIDIA Run:ai, open source | **3.0** (charts `control-plane` and `runai-cluster` 3.0.20) |
-| | KAI scheduler (bundled, `kai-resource-management`) | v0.18.3 |
+| Run:ai | NVIDIA Run:ai, open source | **3.0** (charts `control-plane` and `runai-cluster` 3.0.28) |
+| | KAI scheduler (bundled, `kai-resource-management`) | v0.18.10 (scheduler v0.18.9) |
 | VM track | Rocky Linux (both VMs) | 10.2 GenericCloud, kernel 6.12.0-211.68.1.el10_2, SELinux enforcing |
 | | RKE2 | v1.37.1+rke2r1, containerd 2.3.4 |
 | | NVIDIA driver (built in the VM by the GPU Operator) | `nvcr.io/nvidia/driver:615.71.09-rocky10` |

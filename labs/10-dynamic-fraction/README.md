@@ -21,7 +21,7 @@ the request is not guaranteed: a neighbour can claim it.
 
 **Found while building this lab:** the docs suggest
 `kai.scheduler/container.<c>.gpu-memory.portion.limit` together with
-`gpu-fraction`. On 3.0.20 Run:ai's admission webhook rejects that combination
+`gpu-fraction`. On 3.0.20 and 3.0.28 Run:ai's admission webhook rejects that combination
 and the pod never binds:
 
 ```

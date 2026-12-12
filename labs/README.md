@@ -3,7 +3,7 @@
 Hands-on labs for NVIDIA Run:ai 3.0 (open source) on one GPU. Each lab has a
 `README.md` (concept, steps, expected result), the YAML it applies, and a
 `check.sh` that runs it and **fails if the feature does not behave as
-described**. Everything was measured on Run:ai 3.0.20 with an RTX 4080 SUPER;
+described**. Everything was measured on Run:ai 3.0.20, and again on 3.0.28, with an RTX 4080 SUPER;
 where the cluster disagrees with the docs, the lab says so.
 
 | Lab | Feature |

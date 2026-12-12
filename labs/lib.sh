@@ -142,7 +142,7 @@ wait_events() {
   local ns=$1 re=$2 t=${3:-120} out
   for ((i = 0; i < t; i += 3)); do
     out=$(k -n "$ns" get events -o json | jq -r --arg t "${LAB_START:-1970-01-01T00:00:00Z}" \
-      '.items[] | select((.lastTimestamp // .eventTime // "") >= $t)
+      '.items[] | select(((.lastTimestamp // .eventTime // "") | sub("\\.[0-9]+Z$"; "Z")) >= $t)
        | "\(.reason): \(.involvedObject.kind)/\(.involvedObject.name): \(.message)"' | grep -E "$re")
     [[ -n $out ]] && { tail -3 <<<"$out"; return 0; }
     sleep 3
