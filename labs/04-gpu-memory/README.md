@@ -41,7 +41,7 @@ NvFractions memory request (4257Mi) does not match gpu-memory annotation value (
 What happened: 4096 is 25.01% of the 16376 MiB card. The scheduler rounds the
 share up to 26% (4257 MiB) and Run:ai's own webhook then refuses the
 mismatch. Values that are an exact whole percentage of the card bind:
-`16376 * N / 100`, e.g. 4094 (25%) or 8188 (50%). Measured on 3.0.20; this
+`16376 * N / 100`, e.g. 4094 (25%) or 8188 (50%). Measured on 3.0.20 and 3.0.28; this
 looks like an upstream bug worth reporting.
 
 The general lesson: a Pending pod always says why in its **events**.

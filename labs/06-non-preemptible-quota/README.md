@@ -12,7 +12,7 @@ Every workload is either:
 | **non-preemptible** | no | no |
 | **preemptible** | yes | yes |
 
-The default depends on the kind and priority. Measured on 3.0.20: a plain
+The default depends on the kind and priority. Measured on 3.0.20 and 3.0.28: a plain
 **Pod** is non-preemptible; a plain **Job** is `low` priority and preemptible
 (Lab 01). Override per workload with the label
 `kai.scheduler/preemptibility: preemptible | non-preemptible | semi-preemptible`.

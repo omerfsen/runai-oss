@@ -34,7 +34,7 @@ Open-source NVIDIA Run:ai on one workstation, as training material. Parts:
 - The repo is public: no registry names, credentials, client names or
   personal secret-tool names in it.
 
-## Current versions (2026-10-25)
+## Current versions (2026-12-12)
 
 | Component | Version | Variable |
 |---|---|---|
@@ -46,7 +46,7 @@ Open-source NVIDIA Run:ai on one workstation, as training material. Parts:
 | NVIDIA device plugin | v0.20.1 | `device_plugin_version` |
 | NVIDIA GPU Operator | v26.7.1 | `gpu_operator_version` |
 | kube-prometheus-stack | 92.13.1 | `prometheus_stack_version` |
-| NVIDIA Run:ai (charts control-plane, runai-cluster) | 3.0.20 | `runai_version` |
+| NVIDIA Run:ai (charts control-plane, runai-cluster) | 3.0.28 | `runai_version` |
 | cert-manager | v1.21.3 | `cert_manager_version` |
 | Demo app | nginx 1.31.8-alpine | `demo_image` |
 | Traefik | 3.7.13 | bundled with k3s |
@@ -89,14 +89,15 @@ the cluster disagrees with Run:ai's docs, the README says so. Projects are
 created through the REST API (`project_create` in `lib.sh`), workloads with
 plain YAML. Match events by pod UID (names repeat across runs).
 
-Run:ai facts verified on 3.0.20: scheduler `runai-scheduler` (injected by the
+Run:ai facts verified on 3.0.20 and 3.0.28: scheduler `runai-scheduler` (injected by the
 namespace annotation); project namespace `runai-<name>`, label `runai/queue`;
 fractions via annotations `gpu-fraction` / `gpu-memory` (whole percentages of
 the card only) / `nvidia.com/container.<c>.gpu-memory.request|limit` (never
 mixed); preemptibility label `kai.scheduler/preemptibility`; plain Job =
 `low` preemptible, plain Pod = non-preemptible; PodGroup
 `scheduling.run.ai/v2alpha2` + annotation `pod-group-name`; eviction events
-are on the PodGroup.
+are on the PodGroup. A background pod's eviction (3.0.28) reads "Evicted to
+make room for a workload on this node" and names no workload.
 
 ## Gotchas already paid for
 
@@ -111,6 +112,9 @@ are on the PodGroup.
 - GPU Operator on k3d: driver, toolkit and device plugin off (the host and the
   node image provide them); `gpu_operator_install_driver: true` is for real
   nodes only.
+- k3d/kind nodes share the host's inotify instances; at Ubuntu's 128 a k3d
+  node next to a kind cluster stays NotReady ("too many open files").
+  `host.yml` sets `fs.inotify.max_user_instances=8192`.
 - The host's NIC sits in bridge `br1`, so the host address comes from the
   default route, not the first physical NIC.
 - cert-manager has no env var to skip the HTTP-01 self-check; behind NAT it

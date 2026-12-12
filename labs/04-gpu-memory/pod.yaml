@@ -1,6 +1,6 @@
 # Ask for GPU memory in MiB instead of a fraction.
 #
-# 4094 = exactly 25% of a 16376 MiB card. On 3.0.20 a value that is not a
+# 4094 = exactly 25% of a 16376 MiB card. On 3.0.20-3.0.28 a value that is not a
 # whole percentage of the card (e.g. 4096 = 25.01%) is rounded up to 26% by
 # the scheduler and then rejected by Run:ai's own admission webhook
 # ("NvFractions memory request (4257Mi) does not match gpu-memory annotation

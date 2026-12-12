@@ -21,7 +21,7 @@ kubectl -n runai-team-a get podgroups -o jsonpath='{.items[0].spec}'
 # {"minMember":1,"preemptibility":"preemptible","priorityClassName":"low","queue":"team-a",...}
 ```
 
-(Measured on 3.0.20. The docs list a Job as "Build", high priority and
+(Measured on 3.0.20 and 3.0.28. The docs list a Job as "Build", high priority and
 non-preemptible; the cluster does otherwise, and the lab teaches what it does.)
 
 team-a's quota is 0.5 GPU but the Job asks for 1. It still runs: the other
