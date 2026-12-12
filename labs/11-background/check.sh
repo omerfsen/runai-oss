@@ -16,6 +16,7 @@ k apply -f background.yaml >/dev/null
 wait_bg || { echo "FAIL: background pod never ran on the idle GPU"; exit 1; }
 first=$bg
 pg=$(k -n runai-batch get pod "$first" -o jsonpath='{.metadata.annotations.pod-group-name}')
+[[ -n $pg ]] || { echo "FAIL: $first has no pod-group-name annotation"; exit 1; }
 echo "  idle GPU: background pod $first Running"
 
 k apply -f foreground.yaml >/dev/null
@@ -30,7 +31,7 @@ since=$(k -n runai-team-a get pod foreground -o jsonpath='{.metadata.creationTim
 why=""
 for _ in $(seq 1 20); do
   why=$(k -n runai-batch get events --field-selector "reason=Evict,involvedObject.name=$pg" -o json \
-    | jq -r --arg t "$since" '.items[] | select((.lastTimestamp // .eventTime // "") >= $t) | .message' \
+    | jq -r --arg t "$since" '.items[] | select(((.lastTimestamp // .eventTime // "") | sub("\\.[0-9]+Z$"; "Z")) >= $t) | .message' \
     | grep -x "Evicted to make room for a workload on this node" | tail -1 || true)
   [[ -n $why ]] && break; sleep 3
 done

@@ -12,13 +12,27 @@
 # Every k3d/kind node runs its own containerd and kubelet, and all of them
 # share the host's inotify instances. With Ubuntu's 128, a k3d node started
 # next to a kind cluster never gets its CRI plugin ("failed to create
-# fsnotify watcher: too many open files") and stays NotReady.
+# fsnotify watcher: too many open files") and stays NotReady. Built-in
+# modules only (the k3d track needs no collections), and a host already set
+# higher is left alone.
+- name: Read the inotify instance limit
+  ansible.builtin.command: sysctl -n fs.inotify.max_user_instances
+  register: inotify_instances
+  changed_when: false
+  check_mode: false
+
 - name: Raise the inotify instance limit
-  ansible.posix.sysctl:
-    name: fs.inotify.max_user_instances
-    value: "8192"
-    sysctl_file: /etc/sysctl.d/99-inotify.conf
-    reload: true
+  when: inotify_instances.stdout | int < 8192
+  block:
+    - name: Persist fs.inotify.max_user_instances = 8192
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/99-inotify.conf
+        content: "fs.inotify.max_user_instances = 8192\n"
+        mode: "0644"
+
+    - name: Apply it now
+      ansible.builtin.command: sysctl -w fs.inotify.max_user_instances=8192
+      changed_when: true
 
 - name: Find DKMS-built NVIDIA driver packages
   ansible.builtin.shell: |

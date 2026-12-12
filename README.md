@@ -23,7 +23,8 @@ the host and k3d have no GPU (`gpu_passthrough_mode` switches it back).
 ## Software and versions
 
 Everything is pinned; versions live in `ansible/group_vars/all.yml` and the
-lab/test manifests. Measured on the running system, 2026-10-25.
+lab/test manifests. Measured on the running system, 2026-10-25; the Run:ai and
+KAI rows on 2026-12-12.
 
 | Layer | Software | Version |
 |---|---|---|

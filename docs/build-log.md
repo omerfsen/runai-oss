@@ -555,7 +555,7 @@ Thirteen labs, each with a `check.sh` that fails when the feature misbehaves
 | `gpu-memory` that is not a whole percentage of the card (4096 of 16376 MiB = 25.01%) is rounded to 26% and then **rejected by Run:ai's own webhook**: the pod never binds. 4094 (25%) works | Lab 04 |
 | Docs suggest `kai.scheduler/...portion.limit` with `gpu-fraction` for dynamic fractions; the **webhook rejects** that combination. NVIDIA's `gpu-memory.request`/`limit` annotations alone work (request 4G, burst to 6 GiB, capped at 8G) | Lab 10 |
 | Memory isolation is real: with 0.25 GPU, PyTorch gets 2 GiB and is refused 6 GiB | Lab 05 |
-| Eviction events sit on the **PodGroup**, not the pod: `Pod ... was preempted by workload ...` | Labs 07, 08, 11 |
+| Eviction events sit on the **PodGroup**, not the pod: `Pod ... was preempted by workload ...` (lab 11 on 3.0.28: `Evicted to make room for a workload on this node`, see Step 28) | Labs 07, 08, 11 |
 | Gang scheduling: two 0.6-GPU pods with `minMember: 2` both wait ("Resources were found for 1 pods while 2 are required") | Lab 09 |
 | A Service named `jupyter` injects `JUPYTER_PORT` and crashes JupyterLab | Lab 12 |
 
@@ -904,7 +904,9 @@ The k3d node first stayed NotReady: its containerd logged "failed to create
 fsnotify watcher: too many open files". A kind cluster was running on the same
 host, every node has its own containerd and kubelet, and Ubuntu allows 128
 inotify instances per user. `host.yml` now raises that to 8192, as the VM
-track already did.
+track already did, with built-in modules only (the k3d track needs no
+collections) and never lowering a higher value. From 128 the tasks set 8192;
+the next run skips them.
 
 Lab 11 found the one real change. On 3.0.20 the background pod's eviction
 said "Pod runai-batch/background-... was preempted by workload
