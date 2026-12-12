@@ -9,6 +9,17 @@
     that: ansible_facts['distribution'] == 'Ubuntu'
     fail_msg: This role uses Ubuntu's signed NVIDIA module packages.
 
+# Every k3d/kind node runs its own containerd and kubelet, and all of them
+# share the host's inotify instances. With Ubuntu's 128, a k3d node started
+# next to a kind cluster never gets its CRI plugin ("failed to create
+# fsnotify watcher: too many open files") and stays NotReady.
+- name: Raise the inotify instance limit
+  ansible.posix.sysctl:
+    name: fs.inotify.max_user_instances
+    value: "8192"
+    sysctl_file: /etc/sysctl.d/99-inotify.conf
+    reload: true
+
 - name: Find DKMS-built NVIDIA driver packages
   ansible.builtin.shell: |
     set -o pipefail
